@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Naughty Professor</title>
+    <link rel="stylesheet" href="style.css?v=7.8" />
+  </head>
+
+  <body>
+    <div id="startup" role="status">THE NAUGHTY PROFESSOR<br /><br />Loading p5.js and the game…</div>
+    <noscript>This game requires JavaScript and p5.js.</noscript>
+    <script>
+      // I use the loading notice for errors as well, so the player can see what
+      // happened even if the sketch never gets far enough to draw a canvas.
+      const startupNotice = document.getElementById("startup");
+      const startupError = "THE NAUGHTY PROFESSOR — STARTUP ERROR";
+
+      function showGameError(message) {
+        Object.assign(startupNotice, {
+          hidden: false,
+          textContent: startupError + "\n\n" + message,
+        });
+      }
+
+      // I show the error message with the file and line if the browser provides them.
+      // Unhandled promise rejections go to the same notice.
+      window.addEventListener(
+        "error",
+        ({ message, filename, lineno }) =>
+          message && showGameError(message + "\n" + (filename || "") + ":" + lineno),
+      );
+
+      window.addEventListener("unhandledrejection", (event) =>
+        showGameError(String(event.reason)),
+      );
+
+      // If the notice is still up after 12 seconds, I check what the page is waiting for.
+      // I leave an error message in place if one has already explained the problem.
+      setTimeout(() => {
+        if (!startupNotice.hidden && !startupNotice.textContent.startsWith(startupError))
+          startupNotice.textContent +=
+            "\n\n" +
+            (typeof p5 === "undefined"
+              ? "Waiting for p5.js. Check your internet connection or see README.txt for offline use."
+              : "Waiting for the first game frame. Reload the page or check the browser console (F12).");
+      }, 12000);
+    </script>
+
+    <!-- I load the sketch first so its setup() and draw() functions are available
+         when p5.js starts. If the file is missing, the page can still show an error. -->
+    <script
+      src="sketch.js?v=7.8"
+      onerror="showGameError('Could not load sketch.js. Extract the complete ZIP and serve the correct folder.')"
+    ></script>
+
+    <!-- I use a fixed version of p5.js for the game. If the first host fails, I try
+         the same version from the second host before showing the loading error. -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"
+      onerror="
+        const backup = document.createElement('script');
+        backup.src = 'https://unpkg.com/p5@1.11.3/lib/p5.min.js';
+        backup.onerror = () =>
+          showGameError('Could not load p5.js from either CDN. Check your connection or see README.txt for offline instructions.');
+        document.head.appendChild(backup);
+      "
+    ></script>
+  </body>
+</html>

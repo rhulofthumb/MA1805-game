@@ -1,0 +1,29 @@
+/* I remove the browser's default margin so the canvas starts at the top left.
+   The dark background fills the page while the canvas is getting ready. */
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #111311;
+}
+
+/* I make the canvas a block so the browser does not leave a gap under it for text. */
+canvas {
+  display: block;
+}
+
+/* I pin the loading notice to the window and leave space around the message.
+   The colours are close to the title screen so the page is ready before the game draws. */
+#startup {
+  position: fixed;
+  inset: 0;
+  padding: 20vh 12vw;
+  background: #1c2523;
+  color: #e8c57a;
+  font: 20px/1.6 monospace;
+
+  /* I keep the line breaks I put in the loading and error messages.
+     Long file names can still wrap so they do not run off the screen. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
